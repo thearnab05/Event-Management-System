@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>West Bengal Events - Your Gateway to Cultural & Modern Events</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .hero-pattern {
+            background-image: 
+                linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
+                url('https://picsum.photos/seed/westbengal/1920/600');
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .event-card {
+            transition: all 0.3s ease;
+        }
+        
+        .event-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .category-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .category-card:hover {
+            transform: scale(1.05);
+        }
+        
+        .category-card.active {
+            background: linear-gradient(135deg, #f59e0b 0%, #dc2626 100%);
+            color: white;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from { 
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .navbar {
+            backdrop-filter: blur(10px);
+            background-color: rgba(255, 255, 255, 0.95);
+        }
+        
+        .scroll-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, #f59e0b 0%, #dc2626 100%);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 999;
+        }
+        
+        .scroll-to-top.show {
+            opacity: 1;
+        }
+        
+        .countdown {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="navbar fixed w-full top-0 z-50 shadow-md">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-calendar-alt text-3xl text-orange-500"></i>
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-800">West Bengal Events</h1>
+                        <p class="text-xs text-gray-600">Celebrating Culture & Heritage</p>
+                    </div>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#home" class="nav-link text-gray-700 hover:text-orange-500 transition">Home</a>
+                    <a href="#events" class="nav-link text-gray-700 hover:text-orange-500 transition">Events</a>
+                    <a href="#categories" class="nav-link text-gray-700 hover:text-orange-500 transition">Categories</a>
+                    <a href="#about" class="nav-link text-gray-700 hover:text-orange-500 transition">About</a>
+                    <a href="#contact" class="nav-link text-gray-700 hover:text-orange-500 transition">Contact</a>
+                    <button onclick="showModal('loginModal')" class="bg-orange-500 text-white px-4 py-2 rounded-lg hover:bg-orange-600 transition">
+                        <i class="fas fa-user mr-2"></i>Login
+                    </button>
+                </div>
+                
+                <button class="md:hidden" onclick="toggleMobileMenu()">
+                    <i class="fas fa-bars text-2xl text-gray-700"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="hidden md:hidden bg-white border-t">
+            <div class="px-4 py-2 space-y-2">
+                <a href="#home" class="block py-2 text-gray-700 hover:text-orange-500">Home</a>
+                <a href="#events" class="block py-2 text-gray-700 hover:text-orange-500">Events</a>
+                <a href="#categories" class="block py-2 text-gray-700 hover:text-orange-500">Categories</a>
+                <a href="#about" class="block py-2 text-gray-700 hover:text-orange-500">About</a>
+                <a href="#contact" class="block py-2 text-gray-700 hover:text-orange-500">Contact</a>
+                <button onclick="showModal('loginModal')" class="w-full bg-orange-500 text-white px-4 py-2 rounded-lg hover:bg-orange-600">
+                    <i class="fas fa-user mr-2"></i>Login
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-pattern min-h-screen flex items-center mt-16">
+        <div class="container mx-auto px-4">
+            <div class="text-center text-white">
+                <h2 class="text-5xl md:text-7xl font-bold mb-6 animate-fade-in">
+                    Discover Events in West Bengal
+                </h2>
+                <p class="text-xl md:text-2xl mb-8 animate-fade-in-delay">
+                    From Durga Puja to Modern Festivals - Experience the Rich Culture
+                </p>
+                
+                <!-- Search Bar -->
+                <div class="max-w-2xl mx-auto bg-white rounded-full shadow-lg p-2 animate-fade-in-delay-2">
+                    <div class="flex items-center">
+                        <input type="text" id="searchInput" placeholder="Search events, venues, or categories..." 
+                               class="flex-1 px-6 py-3 text-gray-700 focus:outline-none">
+                        <button onclick="searchEvents()" class="bg-orange-500 text-white px-8 py-3 rounded-full hover:bg-orange-600 transition">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Quick Stats -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mt-16 max-w-4xl mx-auto">
+                    <div class="bg-white bg-opacity-20 backdrop-blur rounded-lg p-6 text-center">
+                        <i class="fas fa-calendar-check text-4xl mb-3"></i>
+                        <h3 class="text-3xl font-bold">500+</h3>
+                        <p>Active Events</p>
+                    </div>
+                    <div class="bg-white bg-opacity-20 backdrop-blur rounded-lg p-6 text-center">
+                        <i class="fas fa-users text-4xl mb-3"></i>
+                        <h3 class="text-3xl font-bold">50K+</h3>
+                        <p>Happy Attendees</p>
+                    </div>
+                    <div class="bg-white bg-opacity-20 backdrop-blur rounded-lg p-6 text-center">
+                        <i class="fas fa-map-marker-alt text-4xl mb-3"></i>
+                        <h3 class="text-3xl font-bold">23</h3>
+                        <p>Districts Covered</p>
+                    </div>
+                    <div class="bg-white bg-opacity-20 backdrop-blur rounded-lg p-6 text-center">
+                        <i class="fas fa-star text-4xl mb-3"></i>
+                        <h3 class="text-3xl font-bold">4.9</h3>
+                        <p>Average Rating</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Events -->
+    <section id="events" class="py-16">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold text-gray-800 mb-4">Featured Events</h2>
+                <p class="text-gray-600 text-lg">Don't miss out on these amazing events happening across West Bengal</p>
+            </div>
+            
+            <!-- Tabs -->
+            <div class="flex justify-center mb-8">
+                <div class="bg-white rounded-full shadow-md p-1 inline-flex">
+                    <button onclick="switchTab('upcoming')" class="tab-btn px-6 py-2 rounded-full text-gray-700 hover:bg-orange-100 transition active" data-tab="upcoming">
+                        Upcoming Events
+                    </button>
+                    <button onclick="switchTab('popular')" class="tab-btn px-6 py-2 rounded-full text-gray-700 hover:bg-orange-100 transition" data-tab="popular">
+                        Popular Events
+                    </button>
+                    <button onclick="switchTab('cultural')" class="tab-btn px-6 py-2 rounded-full text-gray-700 hover:bg-orange-100 transition" data-tab="cultural">
+                        Cultural Events
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Events Grid -->
+            <div id="upcoming" class="tab-content active">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Event Card 1 -->
+                    <div class="event-card bg-white rounded-lg shadow-lg overflow-hidden">
+                        <img src="https://picsum.photos/seed/durgapuja/400/250" alt="Durga Puja" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="bg-orange-100 text-orange-600 px-3 py-1 rounded-full text-sm">Cultural</span>
+                                <span class="text-gray-500 text-sm">Oct 20-24, 2024</span>
+                            </div>
+                            <h3 class="text-xl font-bold mb-2">Kolkata Durga Puja 2024</h3>
+                            <p class="text-gray-600 mb-4">Experience the grandeur of Kolkata's Durga Puja with elaborate pandals and cultural programs.</p>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center text-gray-500">
+                                    <i class="fas fa-map-marker-alt mr-2"></i>
+                                    <span class="text-sm">Kolkata</span>
+                                </div>
+                                <button onclick="showEventDetails('durga-puja')" class="bg-orange-500 text-white px-4 py-2 rounded hover:bg-orange-600 transition">
+                                    View Details
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Event Card 2 -->
+                    <div class="event-card bg-white rounded-lg shadow-lg overflow-hidden">
+                        <img src="https://picsum.photos/seed/bookfair/400/250" alt="Book Fair" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="bg-blue-100 text-blue-600 px-3 py-1 rounded-full text-sm">Literature</span>
+                                <span class="text-gray-500 text-sm">Jan 29-Feb 11, 2024</span>
+                            </div>
+                            <h3 class="text-xl font-bold mb-2">Kolkata International Book Fair</h3>
+                            <p class="text-gray-600 mb-4">Asia's largest book fair featuring publishers from around the world.</p>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center text-gray-500">
+                                    <i class="fas fa-map-marker-alt mr-2"></i>
+                                    <span class="text-sm">Kolkata</span>
+                                </div>
+                                <button onclick="showEventDetails('book-fair')" class="bg-orange-500 text-white px-4 py-2 rounded hover:bg-orange-600 transition">
+                                    View Details
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Event Card 3 -->
+                    <div class="event-card bg-white rounded-lg shadow-lg overflow-hidden">
+                        <img src="https://picsum.photos/seed/diwali/400/250" alt="Diwali" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="bg-purple-100 text-purple-600 px-3 py-1 rounded-full text-sm">Festival</span>
+                                <span class="text-gray-500 text-sm">Nov 12, 2024</span>
+                            </div>
+                            <h3 class="text-xl font-bold mb-2">Diwali Festival of Lights</h3>
+                            <p class="text-gray-600 mb-4">Celebrate the festival of lights with fireworks, sweets, and cultural performances.</p>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center text-gray-500">
+                                    <i class="fas fa-map-marker-alt mr-2"></i>
+                                    <span class="text-sm">Various Locations</span>
+                                </div>
+                                <button onclick="showEventDetails('diwali')" class="bg-orange-500 text-white px-4 py-2 rounded hover:bg-orange-600 transition">
+                                    View Details
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="popular" class="tab-content">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Popular Event Card 1 -->
+                    <div class="event-card bg-white rounded-lg shadow-lg overflow-hidden">
+                        <img src="https://picsum.photos/seed/kolkataff/400/250" alt="Film Festival" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="bg-red-100 text-red-600 px-3 py-1 rounded-full text-sm">Entertainment</span>
+                                <span class="text-gray-500 text-sm">Apr 10-17, 2024</span>
+                            </div>
+                            <h3 class="text-xl font-bold mb-2">Kolkata International Film Festival</h3>
+                            <p class="text-gray-600 mb-4">Celebrating cinema from around the world with premieres and workshops.</p>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center text-gray-500">
+                                    <i class="fas fa-map-marker-alt mr-2"></i>
+                                    <span class="text-sm">Kolkata</span>
+                                </div>
+                                <button onclick="showEventDetails('film-festival')" class="bg-orange-500 text-white px-4 py-2 rounded hover:bg-orange-600 transition">
+                                    View Details
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Popular Event Card 2 -->
+                    <div class="event-card bg-white rounded-lg shadow-lg overflow-hidden">
+                        <img src="https://picsum.photos/seed/foodfest/400/250" alt="Food Festival" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="bg-green-100 text-green-600 px-3 py-1 rounded-full text-sm">Food</span>
+                                <span class="text-gray-500 text-sm">Dec 15-17, 2024</span>
+                            </div>
+                            <h3 class="text-xl font-bold mb-2">Bengali Food Festival</h3>
+                            <p class="text-gray-600 mb-4">Taste authentic Bengali cuisine from famous chefs and home cooks.</p>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center text-gray-500">
+                                    <i class="fas fa-map-marker-alt mr-2"></i>
+                                    <span class="text-sm">Kolkata</span>
+                                </div>
+                                <button onclick="showEventDetails('food-festival')" class="bg-orange-500 text-white px-4 py-2 rounded hover:bg-orange-600 transition">
+                                    View Details
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Popular Event Card 3 -->
+                    <div class="event-card bg-white rounded-lg shadow-lg overflow-hidden">
+                        <img src="https://picsum.photos/seed/musicfest/400/250" alt="Music Festival" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="bg-pink-100 text-pink-600 px-3 py-1 rounded-full text-sm">Music</span>
+                                <span class="text-gray-500 text-sm">Feb 14-16, 2024</span>
+                            </div>
+                            <h3 class="text-xl font-bold mb-2">Bengali Music Festival</h3>
+                            <p class="text-gray-600 mb-4">Live performances by renowned Bengali musicians and new talents.</p>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center text-gray-500">
+                                    <i class="fas fa-map-marker-alt mr-2"></i>
+                                    <span class="text-sm">Kolkata</span>
+                                </div>
+                                <button onclick="showEventDetails('music-festival')" class="bg-orange-500 text-white px-4 py-2 rounded hover:bg-orange-600 transition">
+                                    View Details
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="cultural" class="tab-content">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Cultural Event Card 1 -->
+                    <div class="event-card bg-white rounded-lg shadow-lg overflow-hidden">
+                        <img src="https://picsum.photos/seed/jatra/400/250" alt="Jatra" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="bg-yellow-100 text-yellow-600 px-3 py-1 rounded-full text-sm">Theater</span>
+                                <span class="text-gray-500 text-sm">Nov 1-30, 2024</span>
+                            </div>
+                            <h3 class="text-xl font-bold mb-2">Jatra Festival 2024</h3>
+                            <p class="text-gray-600 mb-4">Traditional Bengali folk theater performances across the state.</p>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center text-gray-500">
+                                    <i class="fas fa-map-marker-alt mr-2"></i>
+                                    <span class="text-sm">Various Districts</span>
+                                </div>
+                                <button onclick="showEventDetails('jatra-festival')" class="bg-orange-500 text-white px-4 py-2 rounded hover:bg-orange-600 transition">
+                                    View Details
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Cultural Event Card 2 -->
+                    <div class="event-card bg-white rounded-lg shadow-lg overflow-hidden">
+                        <img src="https://picsum.photos/seed/folkdance/400/250" alt="Folk Dance" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="bg-indigo-100 text-indigo-600 px-3 py-1 rounded-full text-sm">Dance</span>
+                                <span class="text-gray-500 text-sm">Mar 21-23, 2024</span>
+                            </div>
+                            <h3 class="text-xl font-bold mb-2">Bengali Folk Dance Festival</h3>
+                            <p class="text-gray-600 mb-4">Showcasing traditional folk dances like Chhau, Santhal, and Raibenshe.</p>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center text-gray-500">
+                                    <i class="fas fa-map-marker-alt mr-2"></i>
+                                    <span class="text-sm">Shantiniketan</span>
+                                </div>
+                                <button onclick="showEventDetails('folk-dance')" class="bg-orange-500 text-white px-4 py-2 rounded hover:bg-orange-600 transition">
+                                    View Details
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Cultural Event Card 3 -->
+                    <div class="event-card bg-white rounded-lg shadow-lg overflow-hidden">
+                        <img src="https://picsum.photos/seed/artexpo/400/250" alt="Art Exhibition" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="bg-teal-100 text-teal-600 px-3 py-1 rounded-full text-sm">Art</span>
+                                <span class="text-gray-500 text-sm">Jan 5-15, 2024</span>
+                            </div>
+                            <h3 class="text-xl font-bold mb-2">Bengal Art Exhibition</h3>
+                            <p class="text-gray-600 mb-4">Contemporary and traditional art by Bengali artists.</p>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center text-gray-500">
+                                    <i class="fas fa-map-marker-alt mr-2"></i>
+                                    <span class="text-sm">Kolkata</span>
+                                </div>
+                                <button onclick="showEventDetails('art-expo')" class="bg-orange-500 text-white px-4 py-2 rounded hover:bg-orange-600 transition">
+                                    View Details
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section id="categories" class="py-16 bg-gray-100">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold text-gray-800 mb-4">Browse by Categories</h2>
+                <p class="text-gray-600 text-lg">Find events that match your interests</p>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
+                <div class="category-card bg-white rounded-lg p-6 text-center shadow-md" onclick="filterByCategory('cultural')">
+                    <i class="fas fa-theater-masks text-4xl text-orange-500 mb-3"></i>
+                    <h3 class="font-semibold">Cultural</h3>
+                    <p class="text-sm text-gray-600">120 Events</p>
+                </div>
+                
+                <div class="category-card bg-white rounded-lg p-6 text-center shadow-md" onclick="filterByCategory('religious')">
+                    <i class="fas fa-praying-hands text-4xl text-blue-500 mb-3"></i>
+                    <h3 class="font-semibold">Religious</h3>
+                    <p class="text-sm text-gray-600">85 Events</p>
+                </div>
+                
+                <div class="category-card bg-white rounded-lg p-6 text-center shadow-md" onclick="filterByCategory('music')">
+                    <i class="fas fa-music text-4xl text-purple-500 mb-3"></i>
+                    <h3 class="font-semibold">Music</h3>
+                    <p class="text-sm text-gray-600">65 Events</p>
+                </div>
+                
+                <div class="category-card bg-white rounded-lg p-6 text-center shadow-md" onclick="filterByCategory('food')">
+                    <i class="fas fa-utensils text-4xl text-green-500 mb-3"></i>
+                    <h3 class="font-semibold">Food</h3>
+                    <p class="text-sm text-gray-600">45 Events</p>
+                </div>
+                
+                <div class="category-card bg-white rounded-lg p-6 text-center shadow-md" onclick="filterByCategory('sports')">
+                    <i class="fas fa-running text-4xl text-red-500 mb-3"></i>
+                    <h3 class="font-semibold">Sports</h3>
+                    <p class="text-sm text-gray-600">35 Events</p>
+                </div>
+                
+                <div class="category-card bg-white rounded-lg p-6 text-center shadow-md" onclick="filterByCategory('business')">
+                    <i class="fas fa-briefcase text-4xl text-indigo-500 mb-3"></i>
+                    <h3 class="font-semibold">Business</h3>
+                    <p class="text-sm text-gray-600">55 Events</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-16">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div>
+                    <h2 class="text-4xl font-bold text-gray-800 mb-6">About West Bengal Events</h2>
+                    <p class="text-gray-600 mb-4">
+                        Welcome to West Bengal Events, your premier destination for discovering and participating in the vibrant cultural tapestry of West Bengal. From the grand celebrations of Durga Puja to intimate literary gatherings, we bring you the best events from across the state.
+                    </p>
+                    <p class="text-gray-600 mb-4">
+                        Our platform connects event organizers with enthusiastic attendees, creating memorable experiences that celebrate the rich heritage and modern dynamism of Bengal. Whether you're a local resident or a visitor, we help you discover events that match your interests and create lasting memories.
+                    </p>
+                    
+                    <div class="grid grid-cols-2 gap-6 mt-8">
+                        <div class="text-center">
+                            <i class="fas fa-calendar-check text-4xl text-orange-500 mb-3"></i>
+                            <h3 class="text-2xl font-bold text-gray-800">500+</h3>
+                            <p class="text-gray-600">Active Events</p>
+                        </div>
+                        <div class="text-center">
+                            <i class="fas fa-building text-4xl text-orange-500 mb-3"></i>
+                            <h3 class="text-2xl font-bold text-gray-800">100+</h3>
+                            <p class="text-gray-600">Venue Partners</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="relative">
+                    <img src="https://picsum.photos/seed/wbculture/600/400" alt="West Bengal Culture" class="rounded-lg shadow-xl">
+                    <div class="absolute -bottom-6 -left-6 bg-orange-500 text-white p-6 rounded-lg shadow-lg">
+                        <h3 class="text-2xl font-bold mb-2">Join Our Community</h3>
+                        <p class="mb-4">Be part of West Bengal's vibrant event scene</p>
+                        <button onclick="showModal('registerModal')" class="bg-white text-orange-500 px-4 py-2 rounded font-semibold hover:bg-gray-100 transition">
+                            Register Now
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-16 bg-gray-100">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold text-gray-800 mb-4">Get in Touch</h2>
+                <p class="text-gray-600 text-lg">Have questions? We'd love to hear from you</p>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 max-w-6xl mx-auto">
+                <div>
+                    <form onsubmit="submitContactForm(event)" class="bg-white rounded-lg shadow-lg p-8">
+                        <div class="mb-6">
+                            <label class="block text-gray-700 font-semibold mb-2">Name</label>
+                            <input type="text" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-orange-500">
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label class="block text-gray-700 font-semibold mb-2">Email</label>
+                            <input type="email" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-orange-500">
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label class="block text-gray-700 font-semibold mb-2">Subject</label>
+                            <select class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-orange-500">
+                                <option>General Inquiry</option>
+                                <option>Event Listing</option>
+                                <option>Partnership</option>
+                                <option>Technical Support</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label class="block text-gray-700 font-semibold mb-2">Message</label>
+                            <textarea rows="4" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-orange-500"></textarea>
+                        </div>
+                        
+                        <button type="submit" class="w-full bg-orange-500 text-white py-3 rounded-lg font-semibold hover:bg-orange-600 transition">
+                            Send Message
+                        </button>
+                    </form>
+                </div>
+                
+                <div class="space-y-6">
+                    <div class="bg-white rounded-lg shadow-lg p-6">
+                        <div class="flex items-start">
+                            <i class="fas fa-map-marker-alt text-2xl text-orange-500 mr-4 mt-1"></i>
+                            <div>
+                                <h3 class="font-semibold text-lg mb-1">Our Location</h3>
+                                <p class="text-gray-600">123 Park Street, Kolkata, West Bengal 700016</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-lg shadow-lg p-6">
+                        <div class="flex items-start">
+                            <i class="fas fa-phone text-2xl text-orange-500 mr-4 mt-1"></i>
+                            <div>
+                                <h3 class="font-semibold text-lg mb-1">Phone</h3>
+                                <p class="text-gray-600">+91 33 1234 5678</p>
+                                <p class="text-gray-600">Mon-Fri 9AM-6PM</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-lg shadow-lg p-6">
+                        <div class="flex items-start">
+                            <i class="fas fa-envelope text-2xl text-orange-500 mr-4 mt-1"></i>
+                            <div>
+                                <h3 class="font-semibold text-lg mb-1">Email</h3>
+                                <p class="text-gray-600">info@westbengalevents.com</p>
+                                <p class="text-gray-600">support@westbengalevents.com</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-lg shadow-lg p-6">
+                        <h3 class="font-semibold text-lg mb-4">Follow Us</h3>
+                        <div class="flex space-x-4">
+                            <a href="#" class="bg-blue-600 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-blue-700 transition">
+                                <i class="fab fa-facebook-f"></i>
+                            </a>
+                            <a href="#" class="bg-blue-400 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-blue-500 transition">
+                                <i class="fab fa-twitter"></i>
+                            </a>
+                            <a href="#" class="bg-pink-600 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-pink-700 transition">
+                                <i class="fab fa-instagram"></i>
+                            </a>
+                            <a href="#" class="bg-red-600 text-white w-10 h-10 rounded-full flex items-center justify-center hover:bg-red-700 transition">
+                                <i class="fab fa-youtube"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <i class="fas fa-calendar-alt text-3xl text-orange-500"></i>
+                        <h3 class="text-xl font-bold">West Bengal Events</h3>
+                    </div>
+                    <p class="text-gray-400">Your gateway to the vibrant cultural landscape of West Bengal.</p>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Quick Links</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#home" class="text-gray-400 hover:text-white transition">Home</a></li>
+                        <li><a href="#events" class="text-gray-400 hover:text-white transition">Events</a></li>
+                        <li><a href="#categories" class="text-gray-400 hover:text-white transition">Categories</a></li>
+                        <li><a href="#about" class="text-gray-400 hover:text-white transition">About</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Popular Events</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Durga Puja</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Kolkata Book Fair</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Film Festival</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Food Festival</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Newsletter</h4>
+                    <p class="text-gray-400 mb-4">Subscribe to get updates on upcoming events</p>
+                    <form onsubmit="subscribeNewsletter(event)" class="flex">
+                        <input type="email" placeholder="Your email" required class="flex-1 px-4 py-2 rounded-l-lg text-gray-800 focus:outline-none">
+                        <button type="submit" class="bg-orange-500 px-4 py-2 rounded-r-lg hover:bg-orange-600 transition">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center">
+                <p class="text-gray-400">&copy; 2024 West Bengal Events. All rights reserved. | Made with <i class="fas fa-heart text-red-500"></i> for Bengal</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Event Details Modal -->
+    <div id="eventModal" class="modal">
+        <div class="bg-white rounded-lg shadow-2xl max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="relative">
+                <img id="modalEventImage" src="" alt="" class="w-full h-64 object-cover rounded-t-lg">
+                <button onclick="closeModal('eventModal')" class="absolute top-4 right-4 bg-white rounded-full p-2 shadow-lg hover:bg-gray-100">
+                    <i class="fas fa-times text-gray-600"></i>
+                </button>
+            </div>
+            
+            <div class="p-8">
+                <h2 id="modalEventTitle" class="text-3xl font-bold mb-4"></h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div class="flex items-center text-gray-600">
+                        <i class="fas fa-calendar-alt mr-3 text-orange-500"></i>
+                        <div>
+                            <p class="font-semibold">Date & Time</p>
+                            <p id="modalEventDate"></p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center text-gray-600">
+                        <i class="fas fa-map-marker-alt mr-3 text-orange-500"></i>
+                        <div>
+                            <p class="font-semibold">Venue</p>
+                            <p id="modalEventVenue"></p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center text-gray-600">
+                        <i class="fas fa-ticket-alt mr-3 text-orange-500"></i>
+                        <div>
+                            <p class="font-semibold">Price</p>
+                            <p id="modalEventPrice"></p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center text-gray-600">
+                        <i class="fas fa-users mr-3 text-orange-500"></i>
+                        <div>
+                            <p class="font-semibold">Capacity</p>
+                            <p id="modalEventCapacity"></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-6">
+                    <h3 class="text-xl font-semibold mb-3">About This Event</h3>
+                    <p id="modalEventDescription" class="text-gray-600"></p>
+                </div>
+                
+                <div class="mb-6">
+                    <h3 class="text-xl font-semibold mb-3">Event Highlights</h3>
+                    <ul id="modalEventHighlights" class="list-disc list-inside text-gray-600 space-y-1">
+                    </ul>
+                </div>
+                
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <button onclick="bookEvent()" class="flex-1 bg-orange-500 text-white py-3 rounded-lg font-semibold hover:bg-orange-600 transition">
+                        <i class="fas fa-ticket-alt mr-2"></i>Book Now
+                    </button>
+                    <button onclick="shareEvent()" class="flex-1 bg-gray-200 text-gray-800 py-3 rounded-lg font-semibold hover:bg-gray-300 transition">
+                        <i class="fas fa-share-alt mr-2"></i>Share Event
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="bg-white rounded-lg shadow-2xl max-w-md w-full mx-4">
+            <div class="p-8">
+                <div class="text-center mb-6">
+                    <i class="fas fa-calendar-alt text-4xl text-orange-500 mb-4"></i>
+                    <h2 class="text-2xl font-bold">Welcome Back</h2>
+                    <p class="text-gray-600">Login to your account</p>
+                </div>
+                
+                <form onsubmit="handleLogin(event)">
+                    <div class="mb-4">
+                        <label class="block text-gray-700 font-semibold mb-2">Email</label>
+                        <input type="email" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-orange-500">
+                    </div>
+                    
+                    <div class="mb-6">
+                        <label class="block text-gray-700 font-semibold mb-2">Password</label>
+                        <input type="password" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-orange-500">
+                    </div>
+                    
+                    <button type="submit" class="w-full bg-orange-500 text-white py-3 rounded-lg font-semibold hover:bg-orange-600 transition mb-4">
+                        Login
+                    </button>
+                </form>
+                
+                <div class="text-center">
+                    <p class="text-gray-600">Don't have an account? <a href="#" onclick="showModal('registerModal'); closeModal('loginModal')" class="text-orange-500 hover:underline">Register here</a></p>
+                </div>
+                
+                <button onclick="closeModal('loginModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="registerModal" class="modal">
+        <div class="bg-white rounded-lg shadow-2xl max-w-md w-full mx-4">
+            <div class="p-8">
+                <div class="text-center mb-6">
+                    <i class="fas fa-user-plus text-4xl text-orange-500 mb-4"></i>
+                    <h2 class="text-2xl font-bold">Create Account</h2>
+                    <p class="text-gray-600">Join our community</p>
+                </div>
+                
+                <form onsubmit="handleRegister(event)">
+                    <div class="mb-4">
+                        <label class="block text-gray-700 font-semibold mb-2">Full Name</label>
+                        <input type="text" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-orange-500">
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="block text-gray-700 font-semibold mb-2">Email</label>
+                        <input type="email" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-orange-500">
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="block text-gray-700 font-semibold mb-2">Phone</label>
+                        <input type="tel" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-orange-500">
+                    </div>
+                    
+                    <div class="mb-6">
+                        <label class="block text-gray-700 font-semibold mb-2">Password</label>
+                        <input type="password" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-orange-500">
+                    </div>
+                    
+                    <button type="submit" class="w-full bg-orange-500 text-white py-3 rounded-lg font-semibold hover:bg-orange-600 transition mb-4">
+                        Register
+                    </button>
+                </form>
+                
+                <div class="text-center">
+                    <p class="text-gray-600">Already have an account? <a href="#" onclick="showModal('loginModal'); closeModal('registerModal')" class="text-orange-500 hover:underline">Login here</a></p>
+                </div>
+                
+                <button onclick="closeModal('registerModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scroll to Top Button -->
+    <div class="scroll-to-top" onclick="scrollToTop()">
+        <i class="fas fa-arrow-up"></i>
+    </div>
+
+    <!-- Success Message -->
+    <div id="successMessage" class="fixed top-20 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg transform translate-x-full transition-transform duration-300 z-50">
+        <div class="flex items-center">
+            <i class="fas fa-check-circle mr-2"></i>
+            <span id="successText">Success!</span>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+        
+</body>
+</html>
